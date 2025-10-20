@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Product Printer</string>
+    <string name="app_description">Manage your products and print inventory lists</string>
+</resources>

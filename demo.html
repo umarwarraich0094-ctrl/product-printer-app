@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Printer App - Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8fafc;
+            color: #1f2937;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #6366f1;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .search {
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .search input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .products {
+            padding: 16px;
+        }
+        .product {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .product:hover {
+            background: #f3f4f6;
+            border-color: #6366f1;
+        }
+        .product.selected {
+            border-color: #6366f1;
+            border-width: 2px;
+            background: #e0e7ff;
+        }
+        .product-name {
+            font-weight: bold;
+            font-size: 18px;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+        .product-description {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .product-category {
+            background: #e0e7ff;
+            color: #6366f1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .product-price {
+            color: #059669;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .product-quantity {
+            color: #6b7280;
+            font-size: 12px;
+        }
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: #6366f1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .selection-bar {
+            position: fixed;
+            bottom: 90px;
+            left: 20px;
+            right: 20px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .selection-bar.show {
+            display: flex;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: #059669;
+            color: white;
+        }
+        .btn-outline {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6b7280;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📱 Product Printer App</h1>
+            <p>Demo Version - Test Online</p>
+        </div>
+        
+        <div class="search">
+            <input type="text" id="searchInput" placeholder="Search products..." onkeyup="filterProducts()">
+        </div>
+        
+        <div class="products" id="productsList">
+            <!-- Products will be loaded here -->
+        </div>
+        
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <h3>No products found</h3>
+            <p>Try adjusting your search or add new products</p>
+        </div>
+    </div>
+    
+    <div class="fab" onclick="showAddProductModal()">+</div>
+    
+    <div class="selection-bar" id="selectionBar">
+        <span id="selectionText">0 products selected</span>
+        <div>
+            <button class="btn btn-outline" onclick="clearSelection()">Clear</button>
+            <button class="btn btn-primary" onclick="printSelected()">Print Selected</button>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <h2>Add New Product</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="productDescription" rows="3"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price ($)</label>
+                        <input type="number" id="productPrice" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="productQuantity" min="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <input type="text" id="productCategory">
+                </div>
+                <div class="form-group">
+                    <label>Barcode/SKU</label>
+                    <input type="text" id="productBarcode">
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-outline" onclick="hideAddProductModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample products data
+        let products = [
+            {
+                id: 1,
+                name: 'Laptop Pro 15"',
+                description: 'High-performance laptop for professionals',
+                price: 1299.99,
+                category: 'Electronics',
+                barcode: 'LAP001',
+                quantity: 5
+            },
+            {
+                id: 2,
+                name: 'Wireless Mouse',
+                description: 'Ergonomic wireless mouse with long battery life',
+                price: 29.99,
+                category: 'Accessories',
+                barcode: 'MOU001',
+                quantity: 25
+            },
+            {
+                id: 3,
+                name: 'Mechanical Keyboard',
+                description: 'RGB mechanical keyboard with blue switches',
+                price: 89.99,
+                category: 'Accessories',
+                barcode: 'KEY001',
+                quantity: 12
+            },
+            {
+                id: 4,
+                name: 'Monitor 27"',
+                description: '4K Ultra HD monitor with HDR support',
+                price: 399.99,
+                category: 'Electronics',
+                barcode: 'MON001',
+                quantity: 8
+            },
+            {
+                id: 5,
+                name: 'USB-C Hub',
+                description: 'Multi-port USB-C hub with power delivery',
+                price: 49.99,
+                category: 'Accessories',
+                barcode: 'HUB001',
+                quantity: 15
+            }
+        ];
+
+        let selectedProducts = [];
+        let nextId = 6;
+
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (products.length === 0) {
+                container.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            container.style.display = 'block';
+            emptyState.style.display = 'none';
+            
+            container.innerHTML = products.map(product => `
+                <div class="product ${selectedProducts.includes(product.id) ? 'selected' : ''}" 
+                     onclick="toggleProductSelection(${product.id})">
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-description">${product.description}</div>
+                    <div class="product-details">
+                        <div>
+                            ${product.category ? `<span class="product-category">${product.category}</span>` : ''}
+                        </div>
+                        <div>
+                            <div class="product-price">$${product.price.toFixed(2)}</div>
+                            <div class="product-quantity">Qty: ${product.quantity}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateSelectionBar();
+        }
+
+        function toggleProductSelection(productId) {
+            if (selectedProducts.includes(productId)) {
+                selectedProducts = selectedProducts.filter(id => id !== productId);
+            } else {
+                selectedProducts.push(productId);
+            }
+            renderProducts();
+        }
+
+        function clearSelection() {
+            selectedProducts = [];
+            renderProducts();
+        }
+
+        function updateSelectionBar() {
+            const selectionBar = document.getElementById('selectionBar');
+            const selectionText = document.getElementById('selectionText');
+            
+            if (selectedProducts.length > 0) {
+                selectionBar.classList.add('show');
+                selectionText.textContent = `${selectedProducts.length} product${selectedProducts.length > 1 ? 's' : ''} selected`;
+            } else {
+                selectionBar.classList.remove('show');
+            }
+        }
+
+        function filterProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(searchTerm) ||
+                product.description.toLowerCase().includes(searchTerm) ||
+                product.category.toLowerCase().includes(searchTerm)
+            );
+            
+            const originalProducts = products;
+            products = filteredProducts;
+            renderProducts();
+            products = originalProducts;
+        }
+
+        function showAddProductModal() {
+            document.getElementById('addProductModal').classList.add('show');
+        }
+
+        function hideAddProductModal() {
+            document.getElementById('addProductModal').classList.remove('show');
+            document.getElementById('productForm').reset();
+        }
+
+        function printSelected() {
+            if (selectedProducts.length === 0) {
+                alert('Please select products to print');
+                return;
+            }
+            
+            const selectedProductNames = products
+                .filter(p => selectedProducts.includes(p.id))
+                .map(p => p.name)
+                .join(', ');
+            
+            const totalValue = products
+                .filter(p => selectedProducts.includes(p.id))
+                .reduce((total, p) => total + (p.price * p.quantity), 0);
+            
+            alert(`Print Preview:\n\nProducts: ${selectedProductNames}\n\nTotal Value: $${totalValue.toFixed(2)}\n\nThis is a demo - in the full app, this would generate a professional print document.`);
+            
+            clearSelection();
+        }
+
+        // Form submission
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const newProduct = {
+                id: nextId++,
+                name: document.getElementById('productName').value,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value) || 0,
+                category: document.getElementById('productCategory').value,
+                barcode: document.getElementById('productBarcode').value,
+                quantity: parseInt(document.getElementById('productQuantity').value) || 0
+            };
+            
+            products.push(newProduct);
+            hideAddProductModal();
+            renderProducts();
+            alert('Product added successfully!');
+        });
+
+        // Initialize the app
+        renderProducts();
+    </script>
+</body>
+</html>
